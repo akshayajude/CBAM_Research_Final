@@ -1,0 +1,1027 @@
+------------------------------------------------------------------------------------------------------------------------------------------------
+      name:  <unnamed>
+       log:  C:\Users\aksha\Downloads\Akshaya\Professional\CBAM_Research_Final\Scripts & Figures\final_analysis.log
+  log type:  text
+ opened on:  26 Nov 2026, 22:38:19
+
+. 
+. 
+. local firstyear 2018
+
+. local lastyear  2024
+
+. local prelast   2020
+
+. local proposal  2021
+
+. 
+. 
+. 
+. *Y02P10 AND at least one of C21B/C21C/C21D
+. 
+. import excel "Raw_data\Treated_Patent_SteelSpecific_Diagnostic.xlsx", firstrow clear
+(4 vars, 40 obs)
+
+. rename priority_year year
+
+. rename publication_count green_steel_publications
+
+. rename family_count green_steel_families
+
+. keep country_code year green_steel_publications green_steel_families
+
+. 
+. destring year, replace force
+year already numeric; no replace
+
+. replace country_code = upper(strtrim(country_code))
+(0 real changes made)
+
+. keep if inlist(country_code,"CN","IN","ID","KR","TR")
+(0 observations deleted)
+
+. 
+. 
+. gen str20 export_country = ""
+(40 missing values generated)
+
+. replace export_country = "China"          if country_code=="CN"
+(8 real changes made)
+
+. replace export_country = "India"          if country_code=="IN"
+(8 real changes made)
+
+. replace export_country = "Indonesia"      if country_code=="ID"
+(8 real changes made)
+
+. replace export_country = "Rep. of Korea"  if country_code=="KR"
+(8 real changes made)
+
+. replace export_country = "Türkiye"        if country_code=="TR"
+(8 real changes made)
+
+. drop country_code
+
+. isid export_country year
+
+. save "Clean_data\patent_green_steel.dta", replace
+file Clean_data\patent_green_steel.dta saved
+
+. 
+. *IMPORT ALL C21B/C21C/C21D PATENTS, REGARDLESS OF Y02P10
+. 
+. import excel "Raw_data\All_Patent_Steel_Diagnostic.xlsx", firstrow clear
+(4 vars, 40 obs)
+
+. rename priority_year year
+
+. rename publication_count all_steel_publications
+
+. rename family_count all_steel_families
+
+. keep country_code year all_steel_publications all_steel_families
+
+. destring year, replace force
+year already numeric; no replace
+
+. replace country_code = upper(strtrim(country_code))
+(0 real changes made)
+
+. keep if inlist(country_code,"CN","IN","ID","KR","TR")
+(0 observations deleted)
+
+. gen str20 export_country = ""
+(40 missing values generated)
+
+. replace export_country = "China"          if country_code=="CN"
+(8 real changes made)
+
+. replace export_country = "India"          if country_code=="IN"
+(8 real changes made)
+
+. replace export_country = "Indonesia"      if country_code=="ID"
+(8 real changes made)
+
+. replace export_country = "Rep. of Korea"  if country_code=="KR"
+(8 real changes made)
+
+. replace export_country = "Türkiye"        if country_code=="TR"
+(8 real changes made)
+
+. drop country_code
+
+. isid export_country year
+
+. save "Clean_data\patent_all_steel.dta", replace
+file Clean_data\patent_all_steel.dta saved
+
+. 
+. *IMPORT C21 PATENTS EXCLUDING Y02P10 (ALTERNATIVE DIAGNOSTIC)
+. 
+. import excel "Raw_data\Control_Patent_Steel_Diagnostic.xlsx", firstrow clear
+(4 vars, 40 obs)
+
+. rename priority_year year
+
+. rename publication_count other_steel_publications
+
+. rename family_count other_steel_families
+
+. keep country_code year other_steel_publications other_steel_families
+
+. destring year, replace force
+year already numeric; no replace
+
+. replace country_code = upper(strtrim(country_code))
+(0 real changes made)
+
+. keep if inlist(country_code,"CN","IN","ID","KR","TR")
+(0 observations deleted)
+
+. gen str20 export_country = ""
+(40 missing values generated)
+
+. replace export_country = "China"          if country_code=="CN"
+(8 real changes made)
+
+. replace export_country = "India"          if country_code=="IN"
+(8 real changes made)
+
+. replace export_country = "Indonesia"      if country_code=="ID"
+(8 real changes made)
+
+. replace export_country = "Rep. of Korea"  if country_code=="KR"
+(8 real changes made)
+
+. replace export_country = "Türkiye"        if country_code=="TR"
+(8 real changes made)
+
+. drop country_code
+
+. isid export_country year
+
+. save "Clean_data\patent_other_steel.dta", replace
+file Clean_data\patent_other_steel.dta saved
+
+. 
+. 
+. 
+. *MUTUALLY EXCLUSIVE FAMILY COUNTS
+. 
+. import excel "Raw_data\Patent_Family_Counts_Corrected.xlsx", firstrow clear
+(6 vars, 40 obs)
+
+. 
+. rename priority_year year
+
+. rename green_steel_families green_families_new
+
+. rename other_steel_families other_families_new
+
+. rename all_steel_families all_families_new
+
+. 
+. keep if inrange(year, 2018, 2024)
+(5 observations deleted)
+
+. replace country_code = upper(strtrim(country_code))
+(0 real changes made)
+
+. 
+. gen str20 export_country = ""
+(35 missing values generated)
+
+. replace export_country = "China"         if country_code == "CN"
+(7 real changes made)
+
+. replace export_country = "India"         if country_code == "IN"
+(7 real changes made)
+
+. replace export_country = "Indonesia"     if country_code == "ID"
+(7 real changes made)
+
+. replace export_country = "Rep. of Korea" if country_code == "KR"
+(7 real changes made)
+
+. replace export_country = "Türkiye"       if country_code == "TR"
+(7 real changes made)
+
+. 
+. drop country_code
+
+. isid export_country year
+
+. 
+. assert green_families_new + other_families_new == all_families_new
+
+. 
+. save "Clean_data\patent_families_corrected.dta", replace
+file Clean_data\patent_families_corrected.dta saved
+
+. 
+. 
+. *MERGE PATENT MEASURES INTO ONE COUNTRY YEAR PANEL
+. 
+. use "Clean_data\patent_green_steel.dta", clear
+
+. merge 1:1 export_country year using "Clean_data\patent_all_steel.dta"
+
+    Result                           # of obs.
+    -----------------------------------------
+    not matched                             0
+    matched                                40  (_merge==3)
+    -----------------------------------------
+
+. tab _merge
+
+                 _merge |      Freq.     Percent        Cum.
+------------------------+-----------------------------------
+            matched (3) |         40      100.00      100.00
+------------------------+-----------------------------------
+                  Total |         40      100.00
+
+. * Do not silently treat unmatched rows as zero. Investigate if this assertion fails.
+. assert _merge==3
+
+. drop _merge
+
+. 
+. merge 1:1 export_country year using "Clean_data\patent_other_steel.dta"
+
+    Result                           # of obs.
+    -----------------------------------------
+    not matched                             0
+    matched                                40  (_merge==3)
+    -----------------------------------------
+
+. tab _merge
+
+                 _merge |      Freq.     Percent        Cum.
+------------------------+-----------------------------------
+            matched (3) |         40      100.00      100.00
+------------------------+-----------------------------------
+                  Total |         40      100.00
+
+. assert _merge==3
+
+. drop _merge
+
+. 
+. 
+. 
+. keep if inrange(year, 2018, 2024)
+(5 observations deleted)
+
+. 
+. merge 1:1 export_country year using ///
+>     "Clean_data\patent_families_corrected.dta"
+
+    Result                           # of obs.
+    -----------------------------------------
+    not matched                             0
+    matched                                35  (_merge==3)
+    -----------------------------------------
+
+. 
+. tab _merge
+
+                 _merge |      Freq.     Percent        Cum.
+------------------------+-----------------------------------
+            matched (3) |         35      100.00      100.00
+------------------------+-----------------------------------
+                  Total |         35      100.00
+
+. assert _merge == 3
+
+. drop _merge
+
+. 
+. 
+. replace green_steel_families = green_families_new
+(0 real changes made)
+
+. replace other_steel_families = other_families_new
+(1 real change made)
+
+. replace all_steel_families = all_families_new
+(0 real changes made)
+
+. 
+. drop green_families_new other_families_new all_families_new
+
+. 
+. 
+. assert green_steel_families + other_steel_families == ///
+>     all_steel_families
+
+. 
+. 
+. 
+. * Count check.The narrow green subset should not exceed all C21 patents.
+. assert green_steel_publications <= all_steel_publications ///
+>     if !missing(green_steel_publications,all_steel_publications)
+
+. assert green_steel_families <= all_steel_families ///
+>     if !missing(green_steel_families,all_steel_families)
+
+. 
+. * Shares are undefined when the all steel denominator is zero or missing.
+. gen double green_steel_publication_share = ///
+>     100*green_steel_publications/all_steel_publications ///
+>     if all_steel_publications>0 & !missing(all_steel_publications)
+(6 missing values generated)
+
+. gen double green_steel_family_share = ///
+>     100*green_steel_families/all_steel_families ///
+>     if all_steel_families>0 & !missing(all_steel_families)
+(6 missing values generated)
+
+. label var green_steel_publications "Publications: Y02P10 intersect C21B/C21C/C21D"
+
+. label var green_steel_families "Patent families: Y02P10 intersect C21B/C21C/C21D"
+
+. label var all_steel_publications "Publications: all C21B/C21C/C21D"
+
+. label var all_steel_families "Patent families: all C21B/C21C/C21D"
+
+. label var green_steel_publication_share "Green-steel publications as % of all C21 publications"
+
+. label var green_steel_family_share "Green-steel families as % of all C21 families"
+
+. format green_steel_publication_share green_steel_family_share %8.2f
+
+. sort export_country year
+
+. save "Clean_data\patent_country_year_master.dta", replace
+file Clean_data\patent_country_year_master.dta saved
+
+. 
+. 
+. *PATENT DATA CHECKS AND DESCRIPTIVE TABLES
+. 
+. use "Clean_data\patent_country_year_master.dta", clear
+
+. summarize green_steel_publications green_steel_families ///
+>     all_steel_publications all_steel_families ///
+>     green_steel_publication_share green_steel_family_share
+
+    Variable |        Obs        Mean    Std. Dev.       Min        Max
+-------------+---------------------------------------------------------
+green_ste~ns |         35    71.54286    96.79309          0        284
+green_ste~es |         35    32.51429    42.57683          0        111
+all_steel~ns |         35    387.3429    520.5795          0       1513
+all_steel~es |         35       193.2    274.0253          0        812
+gree~n_share |         29    19.48047    17.28616          0   66.66667
+-------------+---------------------------------------------------------
+gree~y_share |         29    18.85287    16.68434          0         50
+
+. tab year
+
+priority_ye |
+         ar |      Freq.     Percent        Cum.
+------------+-----------------------------------
+       2018 |          5       14.29       14.29
+       2019 |          5       14.29       28.57
+       2020 |          5       14.29       42.86
+       2021 |          5       14.29       57.14
+       2022 |          5       14.29       71.43
+       2023 |          5       14.29       85.71
+       2024 |          5       14.29      100.00
+------------+-----------------------------------
+      Total |         35      100.00
+
+. tab export_country
+
+      export_country |      Freq.     Percent        Cum.
+---------------------+-----------------------------------
+               China |          7       20.00       20.00
+               India |          7       20.00       40.00
+           Indonesia |          7       20.00       60.00
+       Rep. of Korea |          7       20.00       80.00
+             Türkiye |          7       20.00      100.00
+---------------------+-----------------------------------
+               Total |         35      100.00
+
+. list export_country year green_steel_publications green_steel_families ///
+>     all_steel_publications all_steel_families, sepby(export_country) noobs
+
+  +------------------------------------------------------------------+
+  | export_coun~y   year   green~ns   green~es   all_s~ns   all_s~es |
+  |------------------------------------------------------------------|
+  |         China   2018        134         39        541        171 |
+  |         China   2019        196         73        635        229 |
+  |         China   2020        228         70        684        256 |
+  |         China   2021        212         89        742        302 |
+  |         China   2022        257        105        845        327 |
+  |         China   2023        215        104        623        280 |
+  |         China   2024        117         98        375        309 |
+  |------------------------------------------------------------------|
+  |         India   2018          6          5         27         10 |
+  |         India   2019          7          4         15          9 |
+  |         India   2020          1          1          3          2 |
+  |         India   2021          0          0         30         10 |
+  |         India   2022          0          0         18         10 |
+  |         India   2023          0          0          4          3 |
+  |         India   2024          5          2         13          9 |
+  |------------------------------------------------------------------|
+  |     Indonesia   2018          0          0          0          0 |
+  |     Indonesia   2019          0          0          0          0 |
+  |     Indonesia   2020          0          0          0          0 |
+  |     Indonesia   2021          0          0          0          0 |
+  |     Indonesia   2022          0          0          0          0 |
+  |     Indonesia   2023          0          0          0          0 |
+  |     Indonesia   2024          0          0          1          1 |
+  |------------------------------------------------------------------|
+  | Rep. of Korea   2018        284        107       1513        702 |
+  | Rep. of Korea   2019        223         89       1286        602 |
+  | Rep. of Korea   2020        185        111       1422        627 |
+  | Rep. of Korea   2021        131         76       1128        554 |
+  | Rep. of Korea   2022        170         81       1369        687 |
+  | Rep. of Korea   2023         77         51       1144        808 |
+  | Rep. of Korea   2024         40         29       1041        812 |
+  |------------------------------------------------------------------|
+  |       Türkiye   2018          0          0          7          3 |
+  |       Türkiye   2019          0          0          9          5 |
+  |       Türkiye   2020          2          1         25          8 |
+  |       Türkiye   2021         10          1         24          7 |
+  |       Türkiye   2022          0          0         11          4 |
+  |       Türkiye   2023          2          1          3          2 |
+  |       Türkiye   2024          2          1         19         13 |
+  +------------------------------------------------------------------+
+
+. 
+. *Annual totals across the five economies
+. preserve
+
+. collapse (sum) green_steel_publications green_steel_families ///
+>     all_steel_publications all_steel_families, by(year)
+
+. gen double pooled_publication_share = ///
+>     100*green_steel_publications/all_steel_publications if all_steel_publications>0
+
+. gen double pooled_family_share = ///
+>     100*green_steel_families/all_steel_families if all_steel_families>0
+
+. format pooled_publication_share pooled_family_share %8.2f
+
+. list, noobs sep(0)
+
+  +------------------------------------------------------------------------+
+  | year   green~ns   green~es   all_s~ns   all_s~es   p~publ~e   p~fami~e |
+  |------------------------------------------------------------------------|
+  | 2018        424        151       2088        886      20.31      17.04 |
+  | 2019        426        166       1945        845      21.90      19.64 |
+  | 2020        416        183       2134        893      19.49      20.49 |
+  | 2021        353        166       1924        873      18.35      19.01 |
+  | 2022        427        186       2243       1028      19.04      18.09 |
+  | 2023        294        156       1774       1093      16.57      14.27 |
+  | 2024        164        130       1449       1144      11.32      11.36 |
+  +------------------------------------------------------------------------+
+
+. export excel using "Clean_data\annual_patent_totals.xlsx", firstrow(variables) replace
+file Clean_data\annual_patent_totals.xlsx saved
+
+. restore
+
+. 
+. *Indexed annual totals for the alternative classification series (2018 = 100).
+. preserve
+
+. collapse (sum) green_steel_publications all_steel_publications ///
+>     other_steel_publications, by(year)
+
+. quietly summarize green_steel_publications if year==2018, meanonly
+
+. scalar base_green = r(mean)
+
+. quietly summarize all_steel_publications if year==2018, meanonly
+
+. scalar base_all = r(mean)
+
+. quietly summarize other_steel_publications if year==2018, meanonly
+
+. scalar base_other = r(mean)
+
+. if base_green>0 & base_all>0 & base_other>0 {
+.     gen double idx_green = 100*green_steel_publications/base_green
+.     gen double idx_allsteel = 100*all_steel_publications/base_all
+.     gen double idx_othersteel = 100*other_steel_publications/base_other
+.     twoway (connected idx_green year, sort) (connected idx_allsteel year, sort) (connected idx_othersteel year, sort), xline(2021, lpattern(da
+> sh)) xlabel(2018(1)2024)xtitle("Priority year") ytitle("Publications index (2018 = 100)") title("Patent trends under alternative steel classif
+> ications") legend(order(1 "Green-steel subset" 2 "All C21 steel" 3 "C21 excluding Y02P10"))
+.     graph export "Scripts & Figures\Stata _Figures\patent_classification_trends.png", replace
+(note: file Scripts & Figures\Stata _Figures\patent_classification_trends.png not found)
+(file Scripts & Figures\Stata _Figures\patent_classification_trends.png written in PNG format)
+. }
+
+. restore
+
+. 
+. *Country by country green steel patent publication trends
+. twoway (connected green_steel_publications year if export_country=="China", sort) (connected green_steel_publications year if export_country==
+> "India", sort) (connected green_steel_publications year if export_country=="Indonesia", sort) (connected green_steel_publications year if expo
+> rt_country=="Rep. of Korea", sort) (connected green_steel_publications year if export_country=="Türkiye", sort), xline(2021, lpattern(dash)) x
+> label(2018(1)2024) xtitle("Year") ytitle("Patent publications") title("Green-steel patent publications by exporter") legend(order(1 "China" 2 
+> "India" 3 "Indonesia" 4 "South Korea" 5 "Türkiye") rows(2))
+
+. graph export "Scripts & Figures\Stata _Figures\green_steel_publications_by_country.png", replace
+(note: file Scripts & Figures\Stata _Figures\green_steel_publications_by_country.png not found)
+(file Scripts & Figures\Stata _Figures\green_steel_publications_by_country.png written in PNG format)
+
+. 
+. * Country-by-country patent-family trends
+. twoway (connected green_steel_families year if export_country=="China", sort) (connected green_steel_families year if export_country=="India",
+>  sort) (connected green_steel_families year if export_country=="Indonesia", sort) (connected green_steel_families year if export_country=="Rep
+> . of Korea", sort) (connected green_steel_families year if export_country=="Türkiye", sort), xline(2021, lpattern(dash)) xlabel(2018(1)2024) x
+> title("Year") ytitle("Patent families") title("Green-steel patent families by exporter") legend(order(1 "China" 2 "India" 3 "Indonesia" 4 "Sou
+> th Korea" 5 "Türkiye") rows(2))
+
+. graph export "Scripts & Figures\Stata _Figures\green_steel_families_by_country.png", replace
+(note: file Scripts & Figures\Stata _Figures\green_steel_families_by_country.png not found)
+(file Scripts & Figures\Stata _Figures\green_steel_families_by_country.png written in PNG format)
+
+. 
+. * Publication shares: do not replace missing shares with zero.
+. twoway (connected green_steel_publication_share year if export_country=="China", sort) (connected green_steel_publication_share year if export
+> _country=="India", sort) (connected green_steel_publication_share year if export_country=="Indonesia", sort) (connected green_steel_publicatio
+> n_share year if export_country=="Rep. of Korea", sort) (connected green_steel_publication_share year if export_country=="Türkiye", sort), xlin
+> e(2021, lpattern(dash)) xlabel(2018(1)2024) xtitle("Year") ytitle("Green-steel publications (% of all C21 publications)") title("Green-steel s
+> hare of steel-related patent publications") legend(order(1 "China" 2 "India" 3 "Indonesia" 4 "South Korea" 5 "Türkiye") rows(2))
+
+. graph export "Scripts & Figures\Stata _Figures\green_steel_publication_shares.png", replace
+(note: file Scripts & Figures\Stata _Figures\green_steel_publication_shares.png not found)
+(file Scripts & Figures\Stata _Figures\green_steel_publication_shares.png written in PNG format)
+
+. 
+. * Descriptive pre/post summary; proposal year 2021 is included in post period.
+. preserve
+
+. keep export_country year green_steel_publications green_steel_families ///
+>     green_steel_publication_share green_steel_family_share
+
+. collapse (mean) mean_publications=green_steel_publications ///
+>     mean_families=green_steel_families ///
+>     mean_publication_share=green_steel_publication_share ///
+>     mean_family_share=green_steel_family_share, by(export_country year)
+
+. gen byte post = year>=2021
+
+. collapse (mean) mean_publications=mean_publications ///
+>     mean_families=mean_families ///
+>     mean_publication_share=mean_publication_share ///
+>     mean_family_share=mean_family_share, by(export_country post)
+
+. reshape wide mean_publications mean_families mean_publication_share mean_family_share, ///
+>     i(export_country) j(post)
+(note: j = 0 1)
+
+Data                               long   ->   wide
+-----------------------------------------------------------------------------
+Number of obs.                       10   ->       5
+Number of variables                   6   ->       9
+j variable (2 values)              post   ->   (dropped)
+xij variables:
+                      mean_publications   ->   mean_publications0 mean_publications1
+                          mean_families   ->   mean_families0 mean_families1
+                 mean_publication_share   ->   mean_publication_share0 mean_publication_share1
+                      mean_family_share   ->   mean_family_share0 mean_family_share1
+-----------------------------------------------------------------------------
+
+. rename mean_publications0 mean_publications_pre
+
+. rename mean_publications1 mean_publications_post
+
+. rename mean_families0 mean_families_pre
+
+. rename mean_families1 mean_families_post
+
+. rename mean_publication_share0 share_pre
+
+. rename mean_publication_share1 share_post
+
+. rename mean_family_share0 family_share_pre
+
+. rename mean_family_share1 family_share_post
+
+. gen change_publications = mean_publications_post-mean_publications_pre
+
+. gen change_publication_share_pp = share_post-share_pre
+(1 missing value generated)
+
+. gen change_family_share_pp = family_share_post-family_share_pre
+(1 missing value generated)
+
+. format share_pre share_post family_share_pre family_share_post ///
+>     change_publication_share_pp change_family_share_pp %8.2f
+
+. list, noobs clean
+
+    export_coun~y   mean_pu~e   mean_fa~e   share_~e   family~e   mean_p~t   mean_f~t   share_~t   family~t   change_~s   change..   c~fami~p  
+            China         186   60.666668      29.66      27.34     200.25         99      31.17      32.61       14.25       1.52       5.27  
+            India   4.6666665   3.3333333      34.07      48.15       1.25         .5       9.62       5.56   -3.416667     -24.46     -42.59  
+        Indonesia           0           0          .          .          0          0       0.00       0.00           0          .          .  
+    Rep. of Korea   230.66667   102.33334      16.37      15.91      104.5      59.25       8.65       8.85   -126.1667      -7.72      -7.06  
+          Türkiye   .66666669   .33333334       2.67       4.17        3.5        .75      29.71      17.99    2.833333      27.05      13.83  
+
+. export excel using "Clean_data\country_pre_post_descriptives.xlsx", firstrow(variables) replace
+file Clean_data\country_pre_post_descriptives.xlsx saved
+
+. restore
+
+. 
+. 
+. *IMPORT AND AGGREGATE STEEL EXPORTS TO THE FIVE SELECTED EU DESTINATIONS
+. 
+. import excel "Raw_data\Treated_Trade.xlsx", sheet("Sheet1") firstrow clear
+(47 vars, 400 obs)
+
+. keep period reporterDesc partnerDesc primaryValue
+
+. rename period year
+
+. rename reporterDesc export_country
+
+. rename partnerDesc import_country
+
+. rename primaryValue steel_eu_trade
+
+. destring year, replace force
+year: all characters numeric; replaced as int
+
+. replace export_country = strtrim(export_country)
+(0 real changes made)
+
+. replace import_country = strtrim(import_country)
+(0 real changes made)
+
+. 
+. *Standardise country names 
+. replace export_country = "China" if inlist(upper(export_country),"CHN","CN")
+(0 real changes made)
+
+. replace export_country = "India" if inlist(upper(export_country),"IND","IN")
+(0 real changes made)
+
+. replace export_country = "Indonesia" if inlist(upper(export_country),"IDN","ID")
+(0 real changes made)
+
+. replace export_country = "Rep. of Korea" if inlist(upper(export_country),"KOR","KR","SOUTH KOREA","REPUBLIC OF KOREA")
+(0 real changes made)
+
+. replace export_country = "Türkiye" if inlist(upper(export_country),"TUR","TURKEY","TR","TÜRKIYE")
+(0 real changes made)
+
+. keep if inlist(export_country,"China","India","Indonesia","Rep. of Korea","Türkiye")
+(0 observations deleted)
+
+. keep if inrange(year,2018,2024)
+(50 observations deleted)
+
+. collapse (sum) steel_eu_trade, by(export_country year)
+
+. isid export_country year
+
+. save "Clean_data\steel_trade_to_selected_eu.dta", replace
+file Clean_data\steel_trade_to_selected_eu.dta saved
+
+. 
+. *WORLD STEEL EXPORTS AND PRE-PROPOSAL EU EXPOSURE
+. 
+. import excel "Raw_data\World_Trade.xlsx", firstrow clear
+(47 vars, 80 obs)
+
+. keep reporterDesc period cmdCode primaryValue
+
+. rename reporterDesc export_country
+
+. rename period year
+
+. rename primaryValue world_steel_exports
+
+. destring year, replace force
+year: all characters numeric; replaced as int
+
+. replace export_country = strtrim(export_country)
+(0 real changes made)
+
+. replace export_country = "China" if inlist(upper(export_country),"CHN","CN")
+(0 real changes made)
+
+. replace export_country = "India" if inlist(upper(export_country),"IND","IN")
+(0 real changes made)
+
+. replace export_country = "Indonesia" if inlist(upper(export_country),"IDN","ID")
+(0 real changes made)
+
+. replace export_country = "Rep. of Korea" if inlist(upper(export_country),"KOR","KR","SOUTH KOREA","REPUBLIC OF KOREA")
+(0 real changes made)
+
+. replace export_country = "Türkiye" if inlist(upper(export_country),"TUR","TURKEY","TR","TÜRKIYE")
+(0 real changes made)
+
+. keep if inlist(export_country,"China","India","Indonesia","Rep. of Korea","Türkiye")
+(0 observations deleted)
+
+. keep if inrange(year,2018,2024)
+(10 observations deleted)
+
+. 
+. 
+. collapse (sum) world_steel_exports, by(export_country year)
+
+. isid export_country year
+
+. save "Clean_data\world_steel_trade.dta", replace
+file Clean_data\world_steel_trade.dta saved
+
+. 
+. use "Clean_data\steel_trade_to_selected_eu.dta", clear
+
+. merge 1:1 export_country year using "Clean_data\world_steel_trade.dta"
+
+    Result                           # of obs.
+    -----------------------------------------
+    not matched                             0
+    matched                                35  (_merge==3)
+    -----------------------------------------
+
+. tab _merge
+
+                 _merge |      Freq.     Percent        Cum.
+------------------------+-----------------------------------
+            matched (3) |         35      100.00      100.00
+------------------------+-----------------------------------
+                  Total |         35      100.00
+
+. assert _merge==3
+
+. drop _merge
+
+. gen double annual_eu_exposure_pct = 100*steel_eu_trade/world_steel_exports ///
+>     if world_steel_exports>0 & !missing(world_steel_exports)
+
+. 
+. *Baseline exposure = ratio of summed 2018-2020 exports to selected EU destinations
+. *to summed 2018-2020 worldwide steel exports (not an average of annual ratios).
+. by export_country: egen double pre_eu_trade = total(cond(inrange(year, 2018, 2020), steel_eu_trade, 0))
+
+. by export_country: egen double pre_world_trade = total(cond(inrange(year, 2018, 2020), world_steel_exports, 0))
+
+. gen double pre_eu_exposure = 100*pre_eu_trade/pre_world_trade ///
+>     if pre_world_trade>0 & !missing(pre_world_trade)
+
+. format pre_eu_exposure %8.2f
+
+. save "Clean_data\trade_exposure_country_year.dta", replace
+file Clean_data\trade_exposure_country_year.dta saved
+
+. 
+. preserve
+
+. keep export_country pre_eu_trade pre_world_trade pre_eu_exposure
+
+. duplicates drop
+
+Duplicates in terms of all variables
+
+(30 observations deleted)
+
+. isid export_country
+
+. list, noobs clean
+
+    export_coun~y   pre_eu~de   pre_wor~e   pre_e~re  
+            China   2.039e+10   3.251e+11       6.27  
+            India   7.978e+09   5.095e+10      15.66  
+        Indonesia   1.005e+09   2.777e+10       3.62  
+    Rep. of Korea   5.635e+09   9.518e+10       5.92  
+          Türkiye   1.072e+10   5.010e+10      21.40  
+
+. export excel using "Clean_data\baseline_eu_exposure.xlsx", firstrow(variables) replace
+file Clean_data\baseline_eu_exposure.xlsx saved
+
+. restore
+
+. 
+. *Trade trend, selected-EU steel exports indexed to 2018 = 100.
+. preserve
+
+. collapse (sum) steel_eu_trade, by(year)
+
+. quietly summarize steel_eu_trade if year==2018, meanonly
+
+. if r(mean)>0 {
+.     gen double steel_eu_index = 100*steel_eu_trade/r(mean)
+.     twoway (connected steel_eu_index year, sort), xline(2021, lpattern(dash)) xlabel(2018(1)2024) xtitle("Year") ytitle("Trade index (2018 = 1
+> 00)") title("Steel exports to selected EU destinations")
+.     graph export "Scripts & Figures\Stata _Figures\selected_eu_steel_trade_index.png", replace
+(note: file Scripts & Figures\Stata _Figures\selected_eu_steel_trade_index.png not found)
+(file Scripts & Figures\Stata _Figures\selected_eu_steel_trade_index.png written in PNG format)
+. }
+
+. restore
+
+. 
+. 
+. *COMBINE PATENTS WITH BASELINE EXPOSURE AND TRADE CONTEXT
+. 
+. use "Clean_data\patent_country_year_master.dta", clear
+
+. merge 1:1 export_country year using "Clean_data\trade_exposure_country_year.dta"
+
+    Result                           # of obs.
+    -----------------------------------------
+    not matched                             0
+    matched                                35  (_merge==3)
+    -----------------------------------------
+
+. tab _merge
+
+                 _merge |      Freq.     Percent        Cum.
+------------------------+-----------------------------------
+            matched (3) |         35      100.00      100.00
+------------------------+-----------------------------------
+                  Total |         35      100.00
+
+. assert _merge==3
+
+. drop _merge
+
+. isid export_country year
+
+. sort export_country year
+
+. save "Clean_data\final_country_year_panel.dta", replace
+file Clean_data\final_country_year_panel.dta saved
+
+. 
+. *Export the final panel for transparent review 
+. export excel using "Clean_data\final_country_year_panel.xlsx", firstrow(variables) replace
+file Clean_data\final_country_year_panel.xlsx saved
+
+. 
+. *Country level exposure vs avg green steel patenting
+. preserve
+
+. collapse (mean) avg_green_steel_publications=green_steel_publications ///
+>     avg_green_steel_families=green_steel_families ///
+>     avg_green_steel_share=green_steel_publication_share ///
+>     (firstnm) pre_eu_exposure, by(export_country)
+
+. list export_country pre_eu_exposure avg_green_steel_publications ///
+>     avg_green_steel_families avg_green_steel_share, noobs clean
+
+    export_coun~y   pre_eu~e   avg_gr~ns   avg_gr~es   avg_gr~e  
+            China       6.27   194.14285   82.571426      30.52  
+            India      15.66   2.7142856   1.7142857      20.10  
+        Indonesia       3.62           0           0       0.00  
+    Rep. of Korea       5.92   158.57143   77.714287      11.96  
+          Türkiye      21.40   2.2857144    .5714286      18.12  
+
+. export excel using "Clean_data\exposure_patenting_descriptive.xlsx", firstrow(variables) replace
+file Clean_data\exposure_patenting_descriptive.xlsx saved
+
+. restore
+
+. 
+. *descriptive scatter
+. preserve
+
+. collapse (mean) avg_green_steel_publications=green_steel_publications ///
+>     (firstnm) pre_eu_exposure, by(export_country)
+
+. twoway (scatter avg_green_steel_publications pre_eu_exposure, ///
+>     mlabel(export_country)), ///
+>     xtitle("Pre-proposal exports to selected EU destinations (% of world steel exports)") ///
+>     ytitle("Mean annual green-steel patent publications") ///
+>     title("Baseline EU exposure and green-steel patenting") ///
+>     note("Descriptive comparison across five economies; not a causal estimate")
+
+. graph export "Scripts & Figures\Stata _Figures\exposure_patenting_scatter.png", replace
+(note: file Scripts & Figures\Stata _Figures\exposure_patenting_scatter.png not found)
+(file Scripts & Figures\Stata _Figures\exposure_patenting_scatter.png written in PNG format)
+
+. restore
+
+. 
+. 
+. *EXPLORATORY POISSON MODELS
+. 
+. use "Clean_data\final_country_year_panel.dta", clear
+
+. keep if inrange(year,2018,2024)
+(0 observations deleted)
+
+. encode export_country, gen(country_id)
+
+. gen byte post_proposal = year>=2021
+
+. gen double exposure_post = pre_eu_exposure*post_proposal
+
+. 
+. 
+. poisson green_steel_publications exposure_post i.country_id i.year, vce(robust)
+
+Iteration 0:   log pseudolikelihood = -232.62953  
+Iteration 1:   log pseudolikelihood = -185.24554  
+Iteration 2:   log pseudolikelihood = -180.16425  
+Iteration 3:   log pseudolikelihood = -178.81154  
+Iteration 4:   log pseudolikelihood = -178.52068  
+Iteration 5:   log pseudolikelihood = -178.45526  
+Iteration 6:   log pseudolikelihood = -178.44215  
+Iteration 7:   log pseudolikelihood = -178.43919  
+Iteration 8:   log pseudolikelihood = -178.43847  
+Iteration 9:   log pseudolikelihood = -178.43832  
+Iteration 10:  log pseudolikelihood = -178.43829  
+Iteration 11:  log pseudolikelihood = -178.43828  
+
+Poisson regression                              Number of obs     =         35
+                                                Wald chi2(11)     =    2837.84
+                                                Prob > chi2       =     0.0000
+Log pseudolikelihood = -178.43828               Pseudo R2         =     0.9256
+
+------------------------------------------------------------------------------------------
+                         |               Robust
+green_steel_publications |      Coef.   Std. Err.      z    P>|z|     [95% Conf. Interval]
+-------------------------+----------------------------------------------------------------
+           exposure_post |   .0764648   .0580857     1.32   0.188    -.0373811    .1903108
+                         |
+              country_id |
+                  India  |  -4.688299   .6750722    -6.94   0.000    -6.011416   -3.365181
+              Indonesia  |  -20.71168   .4187661   -49.46   0.000    -21.53244   -19.89091
+          Rep. of Korea  |  -.1891989   .1443199    -1.31   0.190    -.4720608    .0936629
+                Türkiye  |  -5.173014    .676327    -7.65   0.000     -6.49859   -3.847437
+                         |
+                    year |
+                   2019  |   .0047059   .3405426     0.01   0.989    -.6627454    .6721571
+                   2020  |  -.0190481   .3212038    -0.06   0.953    -.6485961    .6104998
+                   2021  |  -.6629311   .5229964    -1.27   0.205    -1.687985     .362123
+                   2022  |  -.4726144   .5214973    -0.91   0.365     -1.49473    .5495016
+                   2023  |  -.8458185   .5943156    -1.42   0.155    -2.010656    .3190185
+                   2024  |  -1.429536   .5892373    -2.43   0.015     -2.58442   -.2746525
+                         |
+                   _cons |   5.438603   .3244027    16.76   0.000     4.802785    6.074421
+------------------------------------------------------------------------------------------
+
+. estimates store poisson_publications
+
+. predict double predicted_green_publications, n
+
+. export excel export_country year green_steel_publications ///
+>     predicted_green_publications pre_eu_exposure exposure_post ///
+>     using "Clean_data\exploratory_poisson_predictions.xlsx", firstrow(variables) replace
+file Clean_data\exploratory_poisson_predictions.xlsx saved
+
+. 
+. poisson green_steel_families exposure_post i.country_id i.year, vce(robust)
+
+Iteration 0:   log pseudolikelihood = -142.80396  
+Iteration 1:   log pseudolikelihood = -119.59687  
+Iteration 2:   log pseudolikelihood = -117.54628  
+Iteration 3:   log pseudolikelihood = -116.97113  
+Iteration 4:   log pseudolikelihood =  -116.8436  
+Iteration 5:   log pseudolikelihood = -116.81729  
+Iteration 6:   log pseudolikelihood = -116.81238  
+Iteration 7:   log pseudolikelihood = -116.81129  
+Iteration 8:   log pseudolikelihood = -116.81103  
+Iteration 9:   log pseudolikelihood = -116.81097  
+Iteration 10:  log pseudolikelihood = -116.81096  
+Iteration 11:  log pseudolikelihood = -116.81096  
+
+Poisson regression                              Number of obs     =         35
+                                                Wald chi2(11)     =    3340.68
+                                                Prob > chi2       =     0.0000
+Log pseudolikelihood = -116.81096               Pseudo R2         =     0.8923
+
+--------------------------------------------------------------------------------------
+                     |               Robust
+green_steel_families |      Coef.   Std. Err.      z    P>|z|     [95% Conf. Interval]
+---------------------+----------------------------------------------------------------
+       exposure_post |  -.0177436    .056086    -0.32   0.752    -.1276702    .0921831
+                     |
+          country_id |
+              India  |    -3.7848     .57479    -6.58   0.000    -4.911368   -2.658233
+          Indonesia  |    -21.507   .4098382   -52.48   0.000    -22.31027   -20.70373
+      Rep. of Korea  |  -.0641314    .157545    -0.41   0.684     -.372914    .2446512
+            Türkiye  |   -4.83179   .5519672    -8.75   0.000    -5.913626   -3.749954
+                     |
+                year |
+               2019  |    .094708   .3589124     0.26   0.792    -.6087475    .7981634
+               2020  |   .1922063   .3922422     0.49   0.624    -.5765742    .9609869
+               2021  |   .2057471   .5209193     0.39   0.693    -.8152359     1.22673
+               2022  |    .319506   .5253858     0.61   0.543    -.7102312    1.349243
+               2023  |   .1436153   .5767488     0.25   0.803    -.9867916    1.274022
+               2024  |  -.0387062    .656788    -0.06   0.953    -1.325987    1.248575
+                     |
+               _cons |   4.339972   .3572102    12.15   0.000     3.639853    5.040091
+--------------------------------------------------------------------------------------
+
+. estimates store poisson_families
+
+. 
+. log close
+      name:  <unnamed>
+       log:  C:\Users\aksha\Downloads\Akshaya\Professional\CBAM_Research_Final\Scripts & Figures\final_analysis.log
+  log type:  text
+ closed on:  26 Nov 2026, 22:38:29
+------------------------------------------------------------------------------------------------------------------------------------------------
